@@ -1,0 +1,1927 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>XR5 Group — Premium Content Creation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #000000;
+    --white: #ffffff;
+    --grey-100: #f5f5f5;
+    --grey-300: #c0c0c0;
+    --grey-500: #8a7a6a;
+    --grey-700: #3a2a1a;
+    --grey-800: #1a0a00;
+    --grey-900: #110800;
+    --accent: #e8d0a0;
+    --glow: rgba(220,60,20,0.08);
+    --red: #cc2200;
+    --red-bright: #ff3300;
+    --gold: #d4a017;
+    --gold-bright: #ffd700;
+    --gold-light: rgba(212,160,23,0.15);
+    --red-light: rgba(204,34,0,0.12);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; overflow-x: hidden; }
+
+  body {
+    background: var(--black);
+    color: var(--white);
+    font-family: 'DM Sans', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CURSOR */
+  #cursor {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    background: white;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: width 0.2s, height 0.2s, opacity 0.2s;
+    mix-blend-mode: difference;
+  }
+  #cursor-ring {
+    position: fixed;
+    width: 36px;
+    height: 36px;
+    border: 1px solid rgba(255,255,255,0.5);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: all 0.12s ease;
+    mix-blend-mode: difference;
+  }
+
+  /* CANVAS */
+  #bg-canvas {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  /* NAVBAR */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 24px 60px;
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    transition: background 0.4s;
+  }
+  nav.scrolled { background: rgba(0,0,0,0.85); }
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 22px;
+    letter-spacing: 0.05em;
+    color: var(--gold-bright);
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--red); }
+  .nav-links {
+    display: flex;
+    gap: 36px;
+    list-style: none;
+  }
+  .nav-links a {
+    color: var(--grey-300);
+    text-decoration: none;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: color 0.3s;
+  }
+  .nav-links a:hover { color: white; }
+  .nav-cta {
+    display: flex;
+    gap: 12px;
+  }
+  .btn-outline {
+    padding: 10px 22px;
+    border: 1px solid var(--gold);
+    background: transparent;
+    color: var(--gold-bright);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    transition: all 0.3s;
+    text-decoration: none;
+    display: inline-block;
+  }
+  .btn-outline:hover {
+    background: var(--gold);
+    color: black;
+    border-color: var(--gold-bright);
+  }
+  .btn-primary {
+    padding: 10px 22px;
+    background: linear-gradient(135deg, var(--red), var(--red-bright));
+    color: white;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    border: 1px solid var(--red-bright);
+    transition: all 0.3s;
+    text-decoration: none;
+    display: inline-block;
+    box-shadow: 0 0 18px rgba(204,34,0,0.35);
+  }
+  .btn-primary:hover {
+    background: linear-gradient(135deg, var(--gold), var(--gold-bright));
+    color: black;
+    border-color: var(--gold-bright);
+    box-shadow: 0 0 24px rgba(212,160,23,0.5);
+  }
+
+  /* HAMBURGER */
+  .hamburger {
+    display: none;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+    background: none;
+    border: none;
+    padding: 4px;
+  }
+  .hamburger span {
+    display: block;
+    width: 22px;
+    height: 1.5px;
+    background: white;
+    transition: all 0.3s;
+  }
+
+  /* HERO */
+  #home {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 120px 40px 80px;
+    overflow: hidden;
+  }
+
+  .hero-eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--grey-500);
+    margin-bottom: 28px;
+    opacity: 0;
+    animation: fadeUp 1s 0.3s forwards;
+  }
+  .hero-eyebrow span {
+    display: inline-block;
+    width: 30px;
+    height: 1px;
+    background: var(--grey-500);
+    vertical-align: middle;
+    margin: 0 10px;
+  }
+
+  .hero-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: clamp(52px, 8vw, 120px);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    max-width: 900px;
+    opacity: 0;
+    animation: fadeUp 1s 0.5s forwards;
+  }
+  .hero-title em {
+    font-style: normal;
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(255,255,255,0.4);
+  }
+
+  .hero-sub {
+    margin-top: 32px;
+    font-size: 16px;
+    color: var(--grey-500);
+    max-width: 480px;
+    line-height: 1.7;
+    font-weight: 300;
+    opacity: 0;
+    animation: fadeUp 1s 0.7s forwards;
+  }
+
+  .hero-btns {
+    display: flex;
+    gap: 14px;
+    margin-top: 48px;
+    opacity: 0;
+    animation: fadeUp 1s 0.9s forwards;
+  }
+  .hero-btns .btn-primary { padding: 14px 36px; font-size: 14px; }
+  .hero-btns .btn-outline { padding: 14px 36px; font-size: 14px; }
+
+  .hero-scroll {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    opacity: 0;
+    animation: fadeIn 1s 1.5s forwards;
+  }
+  .hero-scroll span {
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--grey-500);
+  }
+  .scroll-line {
+    width: 1px;
+    height: 50px;
+    background: linear-gradient(to bottom, var(--grey-500), transparent);
+    animation: scrollPulse 2s ease-in-out infinite;
+  }
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.3; transform: scaleY(1); }
+    50% { opacity: 1; transform: scaleY(0.7); }
+  }
+
+  /* STATS */
+  .stats-section {
+    position: relative;
+    z-index: 1;
+    padding: 80px 60px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 40px;
+    background: rgba(255,255,255,0.01);
+  }
+  .stat-item {
+    text-align: center;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.6s ease;
+  }
+  .stat-item.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .stat-number {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 42px;
+    letter-spacing: -0.02em;
+    color: var(--gold-bright);
+    text-shadow: 0 0 20px rgba(255,215,0,0.4);
+  }
+  .stat-label {
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--grey-500);
+    margin-top: 6px;
+  }
+
+  /* SECTION BASE */
+  section {
+    position: relative;
+    z-index: 1;
+  }
+  .section-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 60px;
+  }
+  .section-pad { padding-top: 120px; padding-bottom: 120px; }
+
+  .section-tag {
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-tag::before {
+    content: '';
+    display: block;
+    width: 20px;
+    height: 1px;
+    background: var(--gold);
+  }
+
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: clamp(36px, 5vw, 60px);
+    letter-spacing: -0.02em;
+    line-height: 1.05;
+  }
+
+  /* ABOUT */
+  .about-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    margin-top: 80px;
+    align-items: start;
+  }
+  .about-text p {
+    font-size: 16px;
+    color: var(--grey-300);
+    line-height: 1.8;
+    font-weight: 300;
+    margin-bottom: 20px;
+  }
+  .about-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .about-card {
+    border: 1px solid rgba(212,160,23,0.15);
+    padding: 28px 24px;
+    background: rgba(212,160,23,0.03);
+    transition: all 0.4s;
+    backdrop-filter: blur(6px);
+  }
+  .about-card:hover {
+    border-color: rgba(212,160,23,0.4);
+    background: rgba(212,160,23,0.07);
+    box-shadow: 0 0 20px rgba(212,160,23,0.1);
+  }
+  .about-card h4 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 15px;
+    margin-bottom: 10px;
+    color: var(--gold-bright);
+  }
+  .about-card p {
+    font-size: 13px;
+    color: var(--grey-500);
+    line-height: 1.6;
+  }
+
+  /* SERVICES */
+  .services-section { background: rgba(255,255,255,0.01); }
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    margin-top: 60px;
+    border: 1px solid rgba(255,255,255,0.06);
+  }
+  .service-card {
+    padding: 40px 36px;
+    border-right: 1px solid rgba(255,255,255,0.06);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    transition: all 0.4s;
+    cursor: default;
+    position: relative;
+    overflow: hidden;
+  }
+  .service-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(204,34,0,0.06) 0%, rgba(212,160,23,0.04) 60%);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .service-card:hover::before { opacity: 1; }
+  .service-card:hover {
+    background: rgba(212,160,23,0.03);
+    border-color: rgba(212,160,23,0.2);
+  }
+  .service-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    color: var(--gold);
+    letter-spacing: 0.1em;
+    margin-bottom: 24px;
+  }
+  .service-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    margin-bottom: 12px;
+    color: white;
+    transition: color 0.3s;
+  }
+  .service-card:hover h3 { color: var(--gold-bright); }
+  .service-card p {
+    font-size: 13px;
+    color: var(--grey-500);
+    line-height: 1.7;
+  }
+  .service-card:hover h3 { color: var(--grey-100); }
+
+  /* WHY SPECIAL */
+  .why-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+    margin-top: 60px;
+  }
+  .why-card {
+    padding: 40px;
+    border: 1px solid rgba(255,255,255,0.06);
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s;
+    background: rgba(255,255,255,0.01);
+  }
+  .why-card:hover {
+    border-color: rgba(212,160,23,0.3);
+    transform: translateY(-4px);
+    box-shadow: 0 8px 30px rgba(204,34,0,0.12);
+  }
+  .why-icon {
+    font-size: 28px;
+    margin-bottom: 20px;
+  }
+  .why-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 20px;
+    margin-bottom: 12px;
+    color: var(--gold-bright);
+  }
+  .why-card p {
+    font-size: 14px;
+    color: var(--grey-300);
+    line-height: 1.7;
+  }
+  .why-card.featured {
+    background: linear-gradient(135deg, #1a0500 0%, #2a1000 50%, #1a0800 100%);
+    color: white;
+    border-color: var(--gold);
+    grid-column: span 2;
+    display: flex;
+    align-items: center;
+    gap: 60px;
+    padding: 50px;
+    box-shadow: 0 0 40px rgba(212,160,23,0.15), inset 0 0 60px rgba(204,34,0,0.05);
+  }
+  .why-card.featured h3 { color: var(--gold-bright); font-size: 28px; }
+  .why-card.featured p { color: rgba(255,255,255,0.75); }
+  .why-card.featured:hover { transform: none; }
+  .why-featured-text { flex: 1; }
+  .why-featured-stat { text-align: center; flex-shrink: 0; }
+  .why-featured-stat .big-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 64px;
+    font-weight: 800;
+    color: var(--gold-bright);
+    letter-spacing: -0.04em;
+    line-height: 1;
+    text-shadow: 0 0 30px rgba(255,215,0,0.5);
+  }
+  .why-featured-stat p { color: rgba(255,255,255,0.6); font-size: 13px; margin-top: 6px; }
+
+  /* TESTIMONIALS */
+  .testimonials-section { background: rgba(255,255,255,0.01); }
+  .testimonials-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-top: 60px;
+  }
+  .testimonial-card {
+    border: 1px solid rgba(212,160,23,0.12);
+    padding: 32px 28px;
+    background: rgba(20,5,0,0.6);
+    transition: all 0.4s;
+  }
+  .testimonial-card:hover {
+    border-color: rgba(212,160,23,0.35);
+    background: rgba(212,160,23,0.05);
+    transform: translateY(-4px);
+    box-shadow: 0 8px 30px rgba(204,34,0,0.1);
+  }
+  .testimonial-stars {
+    color: var(--gold-bright);
+    font-size: 13px;
+    letter-spacing: 2px;
+    margin-bottom: 16px;
+  }
+  .testimonial-text {
+    font-size: 14px;
+    color: var(--grey-300);
+    line-height: 1.75;
+    font-style: italic;
+    margin-bottom: 24px;
+  }
+  .testimonial-author {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .author-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 600;
+    font-family: 'Syne', sans-serif;
+    flex-shrink: 0;
+  }
+  .author-name { font-size: 13px; font-weight: 500; color: white; }
+  .author-handle { font-size: 11px; color: var(--grey-500); }
+
+  /* FORMS SECTION */
+  .forms-section {}
+  .forms-tabs {
+    display: flex;
+    gap: 0;
+    margin-bottom: 48px;
+    border: 1px solid rgba(255,255,255,0.08);
+    width: fit-content;
+  }
+  .form-tab {
+    padding: 14px 36px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    background: transparent;
+    color: var(--grey-500);
+    border: none;
+    transition: all 0.3s;
+  }
+  .form-tab.active {
+    background: linear-gradient(135deg, var(--red), var(--red-bright));
+    color: white;
+  }
+  .form-tab:not(.active):hover {
+    color: var(--gold-bright);
+    background: rgba(212,160,23,0.08);
+  }
+  .form-panel { display: none; }
+  .form-panel.active { display: block; }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .form-grid .full { grid-column: span 2; }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .field-group label {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--grey-500);
+  }
+  .field-group input,
+  .field-group select,
+  .field-group textarea {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.1);
+    padding: 14px 16px;
+    color: white;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.3s;
+    width: 100%;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+  .field-group input::placeholder,
+  .field-group textarea::placeholder { color: var(--grey-700); }
+  .field-group input:focus,
+  .field-group select:focus,
+  .field-group textarea:focus {
+    border-color: rgba(255,255,255,0.35);
+  }
+  .field-group select option { background: #111; color: white; }
+  .field-group textarea { resize: vertical; min-height: 100px; }
+
+  .checkbox-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+  }
+  .checkbox-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+  }
+  .checkbox-item input[type="checkbox"] {
+    appearance: auto !important;
+    -webkit-appearance: checkbox !important;
+    cursor: pointer !important;
+    pointer-events: auto !important;
+    width: 16px;
+    height: 16px;
+    accent-color: white;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+  .checkbox-item span {
+    font-size: 13px;
+    color: var(--grey-300);
+  }
+
+  .form-submit {
+    margin-top: 32px;
+    padding: 16px 48px;
+    background: linear-gradient(135deg, var(--red), var(--red-bright));
+    color: white;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 0 20px rgba(204,34,0,0.4);
+  }
+  .form-submit:hover {
+    background: linear-gradient(135deg, var(--gold), var(--gold-bright));
+    color: black;
+    box-shadow: 0 0 28px rgba(212,160,23,0.5);
+  }
+
+  /* CONTACT */
+  .contact-section {}
+  .contact-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    margin-top: 60px;
+  }
+  .contact-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .contact-card {
+    border: 1px solid rgba(212,160,23,0.12);
+    padding: 28px 24px;
+    transition: all 0.3s;
+    text-decoration: none;
+    display: block;
+    background: rgba(15,5,0,0.4);
+  }
+  .contact-card:hover {
+    border-color: rgba(212,160,23,0.4);
+    background: rgba(212,160,23,0.06);
+    box-shadow: 0 4px 20px rgba(204,34,0,0.12);
+  }
+  .contact-icon { font-size: 22px; margin-bottom: 16px; }
+  .contact-card h4 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .contact-card p { font-size: 14px; color: white; }
+
+  .contact-map-placeholder {
+    border: 1px solid rgba(255,255,255,0.06);
+    height: 100%;
+    min-height: 300px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255,255,255,0.01);
+    position: relative;
+    overflow: hidden;
+  }
+  .contact-big-text {
+    font-family: 'Syne', sans-serif;
+    font-size: 80px;
+    font-weight: 800;
+    color: rgba(255,255,255,0.04);
+    letter-spacing: -0.04em;
+    user-select: none;
+  }
+  .contact-center {
+    position: absolute;
+    text-align: center;
+  }
+  .contact-center p { font-size: 13px; color: var(--grey-500); margin-top: 8px; }
+
+  /* FAQ */
+  .faq-section { background: rgba(255,255,255,0.01); }
+  .faq-list { margin-top: 60px; }
+  .faq-item {
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+    padding: 28px 0;
+  }
+  .faq-question {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    gap: 20px;
+  }
+  .faq-question h4 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    font-size: 17px;
+    color: white;
+  }
+  .faq-toggle {
+    width: 28px;
+    height: 28px;
+    border: 1px solid rgba(255,255,255,0.15);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    color: var(--grey-300);
+    flex-shrink: 0;
+    transition: all 0.3s;
+  }
+  .faq-item.open .faq-toggle {
+    background: white;
+    color: black;
+    border-color: white;
+  }
+  .faq-answer {
+    display: none;
+    padding-top: 16px;
+    font-size: 14px;
+    color: var(--grey-500);
+    line-height: 1.8;
+    max-width: 700px;
+  }
+  .faq-item.open .faq-answer { display: block; }
+
+  /* CTA STRIP */
+  .cta-strip {
+    border-top: 1px solid rgba(212,160,23,0.2);
+    border-bottom: 1px solid rgba(212,160,23,0.2);
+    padding: 80px 60px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 40px;
+    max-width: 100%;
+    background: linear-gradient(135deg, rgba(20,3,0,0.8) 0%, rgba(10,5,0,0.9) 100%);
+  }
+  .cta-strip h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(28px, 4vw, 48px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    max-width: 500px;
+  }
+  .cta-strip .btn-primary { padding: 16px 40px; font-size: 14px; white-space: nowrap; }
+
+  /* FOOTER */
+  footer {
+    position: relative;
+    z-index: 1;
+    padding: 60px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+  }
+  .footer-inner {
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+    gap: 60px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .footer-brand p {
+    font-size: 13px;
+    color: var(--grey-500);
+    line-height: 1.7;
+    margin-top: 12px;
+    max-width: 240px;
+  }
+  .footer-col h5 {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--grey-500);
+    margin-bottom: 20px;
+  }
+  .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+  .footer-col ul a {
+    font-size: 14px;
+    color: var(--grey-300);
+    text-decoration: none;
+    transition: color 0.3s;
+  }
+  .footer-col ul a:hover { color: white; }
+  .footer-bottom {
+    max-width: 1200px;
+    margin: 48px auto 0;
+    padding-top: 24px;
+    border-top: 1px solid rgba(255,255,255,0.06);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .footer-bottom p { font-size: 12px; color: var(--grey-500); }
+
+  /* FLOATING BTNS */
+  .float-wa, .float-ig {
+    position: fixed;
+    right: 24px;
+    z-index: 200;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    text-decoration: none;
+    transition: transform 0.3s;
+    border: 1px solid rgba(255,255,255,0.15);
+  }
+  .float-wa {
+    bottom: 90px;
+    background: rgba(0,0,0,0.8);
+    backdrop-filter: blur(10px);
+  }
+  .float-ig {
+    bottom: 32px;
+    background: rgba(0,0,0,0.8);
+    backdrop-filter: blur(10px);
+  }
+  .float-wa:hover, .float-ig:hover { transform: scale(1.1); }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* MOBILE */
+  @media (max-width: 768px) {
+    nav { padding: 20px 24px; }
+    .nav-links, .nav-cta { display: none; }
+    .hamburger { display: flex; }
+    .mobile-menu {
+      position: fixed;
+      inset: 0;
+      background: black;
+      z-index: 99;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 32px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s;
+    }
+    .mobile-menu.open { opacity: 1; pointer-events: all; }
+    .mobile-menu a {
+      font-family: 'Syne', sans-serif;
+      font-size: 32px;
+      font-weight: 700;
+      color: white;
+      text-decoration: none;
+    }
+    .stats-section { grid-template-columns: 1fr 1fr; padding: 60px 24px; }
+    .section-inner { padding: 0 24px; }
+    .about-grid, .contact-grid { grid-template-columns: 1fr; gap: 40px; }
+    .services-grid { grid-template-columns: 1fr; }
+    .why-grid { grid-template-columns: 1fr; }
+    .why-card.featured { flex-direction: column; gap: 32px; }
+    .testimonials-grid { grid-template-columns: 1fr; }
+    .form-grid { grid-template-columns: 1fr; }
+    .form-grid .full { grid-column: span 1; }
+    .checkbox-grid { grid-template-columns: 1fr 1fr; }
+    .cta-strip { flex-direction: column; text-align: center; padding: 60px 24px; }
+    .footer-inner { grid-template-columns: 1fr 1fr; gap: 40px; padding: 0; }
+    footer { padding: 60px 24px; }
+    .footer-bottom { flex-direction: column; gap: 12px; text-align: center; }
+    .about-cards { grid-template-columns: 1fr; }
+    .contact-cards { grid-template-columns: 1fr 1fr; }
+    #cursor, #cursor-ring { display: none; }
+    body { cursor: auto; }
+  }
+
+  /* MOBILE MENU CLOSE BTN */
+  .mobile-close {
+    position: absolute;
+    top: 24px;
+    right: 24px;
+    background: none;
+    border: none;
+    color: white;
+    font-size: 28px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<!-- CUSTOM CURSOR -->
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<!-- BACKGROUND CANVAS -->
+<canvas id="bg-canvas"></canvas>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <button class="mobile-close" onclick="closeMobileMenu()">✕</button>
+  <a href="#home" onclick="closeMobileMenu()">Home</a>
+  <a href="#about" onclick="closeMobileMenu()">About</a>
+  <a href="#services" onclick="closeMobileMenu()">Services</a>
+  <a href="#testimonials" onclick="closeMobileMenu()">Work</a>
+  <a href="#apply" onclick="closeMobileMenu()">Apply</a>
+  <a href="#contact" onclick="closeMobileMenu()">Contact</a>
+</div>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <a href="#home" class="nav-logo">XR5<span>Group</span></a>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#services">Services</a></li>
+    <li><a href="#why">Why Us</a></li>
+    <li><a href="#testimonials">Work</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="nav-cta">
+    <a href="#apply" class="btn-outline">Join as Editor</a>
+    <a href="#apply" class="btn-primary">Hire Us</a>
+  </div>
+  <button class="hamburger" onclick="openMobileMenu()">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- HERO -->
+<section id="home">
+  <p class="hero-eyebrow"><span></span>AI-Powered Creative Studio<span></span></p>
+  <h1 class="hero-title">Transforming Content<br>Into <em>Viral</em> Experiences</h1>
+  <p class="hero-sub">We bridge creativity and accessibility — helping creators go from 100 views to millions through elite editing and AI-driven storytelling.</p>
+  <div class="hero-btns">
+    <a href="#apply" class="btn-primary">Hire XR5 Group</a>
+    <a href="#apply" class="btn-outline">Join as Editor</a>
+  </div>
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    <span>Scroll</span>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-section">
+  <div class="stat-item">
+    <div class="stat-number" data-target="100" data-suffix="M+">0</div>
+    <div class="stat-label">Views Generated</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-number" data-target="48" data-suffix="h">0</div>
+    <div class="stat-label">Fast Delivery</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-number" data-target="100" data-suffix="%">0</div>
+    <div class="stat-label">AI Powered Workflow</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-number" data-target="50" data-suffix="+">0</div>
+    <div class="stat-label">Elite Editors</div>
+  </div>
+</div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-inner section-pad">
+    <div class="section-tag">About XR5 Group</div>
+    <h2 class="section-title reveal">Built to Empower<br>the Next Generation<br>of Creators</h2>
+    <div class="about-grid">
+      <div class="about-text reveal">
+        <p>XR5 Group was created with a clear vision: to empower emerging creators and brands by providing high-quality, affordable, and impactful content solutions.</p>
+        <p>We have connections with advanced AI systems and highly skilled editors who help creators transform ordinary content into high-performing viral reels capable of reaching millions of viewers.</p>
+        <p>Our mission is to bridge the gap between creativity and accessibility — helping individuals grow their digital presence through professional editing, strategic storytelling, and modern content systems.</p>
+        <div style="margin-top:36px;">
+          <a href="#apply" class="btn-primary">Start Working With Us</a>
+        </div>
+      </div>
+      <div class="about-cards reveal">
+        <div class="about-card">
+          <h4>Mission</h4>
+          <p>Bridge creativity and accessibility. Make professional content creation available to every creator, everywhere.</p>
+        </div>
+        <div class="about-card">
+          <h4>Vision</h4>
+          <p>Build a scalable creative ecosystem that supports creators and editors alike — driving innovation in the digital era.</p>
+        </div>
+        <div class="about-card">
+          <h4>AI Systems</h4>
+          <p>We integrate cutting-edge AI tools with human creativity for workflows no traditional studio can match.</p>
+        </div>
+        <div class="about-card">
+          <h4>Editor Network</h4>
+          <p>A dedicated network of elite editors specializing in every format — from reels to cinematic long-form content.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services" class="services-section">
+  <div class="section-inner section-pad">
+    <div class="section-tag">What We Do</div>
+    <h2 class="section-title reveal">Premium Services<br>Built for Growth</h2>
+    <div class="services-grid reveal">
+      <div class="service-card">
+        <div class="service-num">01</div>
+        <h3>Short Form Reel Editing</h3>
+        <p>Punchy, retention-optimized reels built for Instagram, TikTok, and beyond. Every second engineered to keep viewers hooked.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-num">02</div>
+        <h3>Viral TikTok / Reel Editing</h3>
+        <p>Trend-aware editing that leverages algorithm patterns to amplify reach and drive exponential engagement growth.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-num">03</div>
+        <h3>YouTube Shorts Editing</h3>
+        <p>Optimized for YouTube's unique algorithm — fast hooks, crisp pacing, and strategic storytelling for maximum impressions.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-num">04</div>
+        <h3>Brand Identity</h3>
+        <p>Visual identity systems that make your brand unforgettable — from color language to motion identity and typography.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-num">05</div>
+        <h3>AI Content Systems</h3>
+        <p>Automated pipelines that scale your content operation — AI-assisted scripting, captioning, and delivery workflows.</p>
+      </div>
+      <div class="service-card">
+        <div class="service-num">06</div>
+        <h3>Social Media Growth</h3>
+        <p>Data-driven strategy that combines content timing, hashtag science, and engagement systems for sustained audience growth.</p>
+      </div>
+      <div class="service-card" style="border-right: none;">
+        <div class="service-num">07</div>
+        <h3>Content Strategy</h3>
+        <p>Full-funnel content planning aligned with your goals — from ideation and scripting to distribution and performance review.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY SPECIAL -->
+<section id="why">
+  <div class="section-inner section-pad">
+    <div class="section-tag">Why Choose XR5</div>
+    <h2 class="section-title reveal">What Makes Us<br>Different</h2>
+    <div class="why-grid">
+      <div class="why-card featured reveal">
+        <div class="why-featured-text">
+          <h3>Human Creativity × AI Precision</h3>
+          <p>We don't choose between human creativity and artificial intelligence — we combine them. Our editors leverage AI tools to work faster and smarter, while their creative instincts ensure every piece feels authentic and compelling.</p>
+        </div>
+        <div class="why-featured-stat">
+          <div class="big-num">10×</div>
+          <p>Faster output than traditional studios</p>
+        </div>
+      </div>
+      <div class="why-card reveal">
+        <div class="why-icon">⚡</div>
+        <h3>48-Hour Delivery</h3>
+        <p>Most projects delivered within 48 hours without compromising quality. Our streamlined AI-assisted workflows make speed a standard, not a premium.</p>
+      </div>
+      <div class="why-card reveal">
+        <div class="why-icon">🎯</div>
+        <h3>Viral Editing Techniques</h3>
+        <p>Pattern interrupts, retention hooks, pacing science — we apply proven viral mechanics to every single edit, not as an afterthought, but as a foundation.</p>
+      </div>
+      <div class="why-card reveal">
+        <div class="why-icon">📈</div>
+        <h3>Retention-First Philosophy</h3>
+        <p>Every cut, transition, and sound design decision is made with viewer retention in mind. We obsess over keeping audiences watching from first frame to last.</p>
+      </div>
+      <div class="why-card reveal">
+        <div class="why-icon">💎</div>
+        <h3>Affordable Pricing</h3>
+        <p>Premium quality shouldn't require premium budgets. XR5 Group exists to democratize professional content creation for creators at every stage of growth.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section id="testimonials" class="testimonials-section">
+  <div class="section-inner section-pad">
+    <div class="section-tag">Social Proof</div>
+    <h2 class="section-title reveal">Creators Who<br>Trusted XR5</h2>
+    <div class="testimonials-grid reveal">
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text">"XR5 completely transformed our reels. Engagement increased massively within weeks. The editing quality is on another level — our audience literally asks us what editor we use."</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">G</div>
+          <div>
+            <div class="author-name">Gopal Pidhadia</div>
+            <div class="author-handle">@gopal.pidhadia</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text">"From 2K to 80K followers in 3 months. I honestly didn't believe it was possible. XR5 Group's editing style and strategy is like nothing else in the space."</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">A</div>
+          <div>
+            <div class="author-name">Aryan Mehta</div>
+            <div class="author-handle">@aryan.creates</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text">"The AI-powered workflow is genuinely insane. Turnaround is lightning fast, and the quality never dips. Worth every rupee — best investment I've made for my brand."</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">P</div>
+          <div>
+            <div class="author-name">Priya Sharma</div>
+            <div class="author-handle">@priya.digital</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text">"My first reel with XR5 hit 1.2 million views. No exaggeration. They know exactly how to make content perform — the hooks, the pacing, everything is dialed in."</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">R</div>
+          <div>
+            <div class="author-name">Rajan Verma</div>
+            <div class="author-handle">@rajan.viral</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text">"Switched to XR5 after trying three other editing agencies. The difference is night and day. They actually care about your growth, not just delivering a file."</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">S</div>
+          <div>
+            <div class="author-name">Sneha Kulkarni</div>
+            <div class="author-handle">@sneha.content</div>
+          </div>
+        </div>
+      </div>
+      <div class="testimonial-card">
+        <div class="testimonial-stars">★★★★★</div>
+        <p class="testimonial-text">"As a brand, we needed consistent, high-converting reels on a tight budget. XR5 Group delivered beyond expectations every single time. Our CPM dropped by 40%."</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">K</div>
+          <div>
+            <div class="author-name">Kiran Nair</div>
+            <div class="author-handle">@kiranbrands</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- APPLY -->
+<section id="apply">
+  <div class="section-inner section-pad">
+    <div class="section-tag">Get Started</div>
+    <h2 class="section-title reveal">Work With XR5 Group</h2>
+    <p style="color:var(--grey-500);font-size:15px;margin:16px 0 48px;font-weight:300;max-width:500px;" class="reveal">Whether you're a creator ready to go viral or an editor looking to join our elite network — we want to hear from you.</p>
+
+    <div class="forms-tabs">
+      <button class="form-tab active" onclick="switchTab('hire')">Hire XR5 Group</button>
+      <button class="form-tab" onclick="switchTab('editor')">Join as Editor</button>
+    </div>
+
+    <!-- HIRE FORM -->
+    <div class="form-panel active" id="panel-hire">
+      
+<form action="https://formsubmit.co/xr5group.com@gmail.com" method="POST" enctype="multipart/form-data">
+
+<input type="hidden" name="_captcha" value="false">
+<input type="hidden" name="_template" value="table">
+<input type="hidden" name="_subject" value="New XR5 Client Application">
+
+<div class="form-grid">
+
+<div class="field-group">
+<label>Full Name *</label>
+<input type="text" name="Full Name" placeholder="Your full name" required>
+</div>
+
+<div class="field-group">
+<label>Email Address *</label>
+<input type="email" name="Email Address" placeholder="you@example.com" required>
+</div>
+
+<div class="field-group">
+<label>Company Name</label>
+<input type="text" name="Company Name" placeholder="Optional">
+</div>
+
+<div class="field-group">
+<label>Phone Number *</label>
+<input type="tel" name="Phone Number" placeholder="+91 XXXXX XXXXX" required>
+</div>
+
+<div class="field-group">
+<label>Instagram Handle *</label>
+<input type="text" name="Instagram Handle" placeholder="@yourhandle" required>
+</div>
+
+<div class="field-group">
+<label>Facebook Handle</label>
+<input type="text" name="Facebook Handle" placeholder="Optional">
+</div>
+
+<div class="field-group full">
+<label>Budget Range *</label>
+<select name="Budget Range" required>
+<option value="">Select your budget</option>
+<option>₹100</option>
+<option>₹100 – ₹500</option>
+<option>₹500 – ₹2,000</option>
+<option>₹2,000 – ₹5,000</option>
+<option>Above ₹5,000</option>
+</select>
+</div>
+
+<div class="field-group full">
+<label>Type of Editing Needed *</label>
+<select name="Editing Type" required>
+<option value="">Select editing type</option>
+<option>Short Form Reel Editing</option>
+<option>Viral TikTok / Instagram Reels</option>
+<option>YouTube Shorts</option>
+<option>Branding & Identity</option>
+<option>AI Content Systems</option>
+<option>Social Media Growth Strategy</option>
+<option>Full Content Strategy</option>
+</select>
+</div>
+
+<div class="field-group full">
+<label>Tell Us About Your Project *</label>
+<textarea name="Project Details" placeholder="Describe your project..." required></textarea>
+</div>
+
+<div class="field-group full">
+<label>Upload Reference Files</label>
+<input type="file" name="Reference Files" multiple>
+</div>
+
+</div>
+
+<button type="submit" class="form-submit">Start Your Growth →</button>
+
+</form>
+
+    </div>
+
+    <!-- EDITOR FORM -->
+    <div class="form-panel" id="panel-editor">
+      
+<form action="https://formsubmit.co/xr5group.com@gmail.com" method="POST">
+
+<input type="hidden" name="_captcha" value="false">
+<input type="hidden" name="_template" value="table">
+<input type="hidden" name="_subject" value="New XR5 Editor Application">
+
+<div class="form-grid">
+
+<div class="field-group">
+<label>Full Name *</label>
+<input type="text" name="Full Name" placeholder="Your full name" required>
+</div>
+
+<div class="field-group">
+<label>Email Address *</label>
+<input type="email" name="Email Address" placeholder="you@example.com" required>
+</div>
+
+<div class="field-group">
+<label>Phone Number *</label>
+<input type="tel" name="Phone Number" placeholder="+91 XXXXX XXXXX" required>
+</div>
+
+<div class="field-group">
+<label>Weekly Capacity *</label>
+<select name="Weekly Capacity" required>
+<option>1 Reel Per Week</option>
+<option>2–3 Reels Per Week</option>
+<option>5+ Reels Per Week</option>
+<option>Full Time</option>
+</select>
+</div>
+
+<div class="field-group">
+<label>Experience Level *</label>
+<select name="Experience Level" required>
+<option>Beginner</option>
+<option>Intermediate</option>
+<option>Advanced</option>
+<option>Expert</option>
+</select>
+</div>
+
+<div class="field-group">
+<label>Portfolio Link *</label>
+<input type="url" name="Portfolio Link" placeholder="https://..." required>
+</div>
+
+<div class="field-group full">
+<label>Editing Software *</label>
+<div class="checkbox-grid">
+<label class="checkbox-item"><input type="checkbox" name="Editing Software[]" value="Premiere Pro"><span>Premiere Pro</span></label>
+<label class="checkbox-item"><input type="checkbox" name="Editing Software[]" value="After Effects"><span>After Effects</span></label>
+<label class="checkbox-item"><input type="checkbox" name="Editing Software[]" value="CapCut"><span>CapCut</span></label>
+<label class="checkbox-item"><input type="checkbox" name="Editing Software[]" value="DaVinci Resolve"><span>DaVinci Resolve</span></label>
+<label class="checkbox-item"><input type="checkbox" name="Editing Software[]" value="Final Cut Pro"><span>Final Cut Pro</span></label>
+<label class="checkbox-item"><input type="checkbox" name="Editing Software[]" value="Other"><span>Other</span></label>
+</div>
+</div>
+
+<div class="field-group full">
+<label>Editing Speciality *</label>
+<div class="checkbox-grid">
+<label class="checkbox-item"><input type="checkbox" name="Editing Speciality[]" value="Anime Edits"><span>Anime Edits</span></label>
+<label class="checkbox-item"><input type="checkbox" name="Editing Speciality[]" value="Retention Editing"><span>Retention Editing</span></label>
+<label class="checkbox-item"><input type="checkbox" name="Editing Speciality[]" value="Motion Graphics"><span>Motion Graphics</span></label>
+<label class="checkbox-item"><input type="checkbox" name="Editing Speciality[]" value="Luxury Editing"><span>Luxury Editing</span></label>
+<label class="checkbox-item"><input type="checkbox" name="Editing Speciality[]" value="Gaming"><span>Gaming</span></label>
+<label class="checkbox-item"><input type="checkbox" name="Editing Speciality[]" value="Cinematic"><span>Cinematic</span></label>
+</div>
+</div>
+
+<div class="field-group full">
+<label>Why Do You Want to Join XR5 Group? *</label>
+<textarea name="Why Join XR5" required></textarea>
+</div>
+
+</div>
+
+<button type="submit" class="form-submit">Apply as Editor →</button>
+
+</form>
+
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" class="faq-section">
+  <div class="section-inner section-pad">
+    <div class="section-tag">FAQ</div>
+    <h2 class="section-title reveal">Frequently Asked<br>Questions</h2>
+    <div class="faq-list reveal">
+      <div class="faq-item">
+        <div class="faq-question" onclick="toggleFaq(this)">
+          <h4>How long does a typical reel edit take?</h4>
+          <div class="faq-toggle">+</div>
+        </div>
+        <div class="faq-answer">Most projects are delivered within 24–48 hours. Complex projects with motion graphics or heavy VFX may take 3–5 days. We'll always give you a clear timeline before starting.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-question" onclick="toggleFaq(this)">
+          <h4>What's the minimum budget to work with XR5?</h4>
+          <div class="faq-toggle">+</div>
+        </div>
+        <div class="faq-answer">We have packages starting at ₹100. Our goal is affordability — we want to work with creators at every stage. Contact us to discuss the right package for your goals and budget.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-question" onclick="toggleFaq(this)">
+          <h4>Do you guarantee virality?</h4>
+          <div class="faq-toggle">+</div>
+        </div>
+        <div class="faq-answer">No ethical editing studio can guarantee virality — but we apply every proven viral mechanic to give your content the best possible chance. Our track record speaks for itself: 100M+ views generated for clients.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-question" onclick="toggleFaq(this)">
+          <h4>What formats and platforms do you edit for?</h4>
+          <div class="faq-toggle">+</div>
+        </div>
+        <div class="faq-answer">We edit for Instagram Reels, TikTok, YouTube Shorts, Facebook Reels, and any other short-form platform. We can also produce long-form YouTube content and branded video assets.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-question" onclick="toggleFaq(this)">
+          <h4>I'm a beginner editor. Can I still apply?</h4>
+          <div class="faq-toggle">+</div>
+        </div>
+        <div class="faq-answer">Yes! We welcome editors at all levels. Beginners are assessed on creativity and potential, not just technical skill. Show us your best work and tell us why you want to grow with XR5.</div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-question" onclick="toggleFaq(this)">
+          <h4>How does the AI workflow actually help?</h4>
+          <div class="faq-toggle">+</div>
+        </div>
+        <div class="faq-answer">Our AI tools assist with auto-captioning, scene detection, colour grading presets, and content scheduling — freeing our human editors to focus on creative decisions that AI can't replicate. The result is faster delivery and higher consistency.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="contact-section">
+  <div class="section-inner section-pad">
+    <div class="section-tag">Get In Touch</div>
+    <h2 class="section-title reveal">Let's Connect</h2>
+    <div class="contact-grid">
+      <div class="contact-cards reveal">
+        <a href="mailto:xr5group.com@gmail.com" class="contact-card">
+          <div class="contact-icon">✉</div>
+          <h4>Email</h4>
+          <p>xr5group.com@gmail.com</p>
+        </a>
+        <a href="https://wa.me/919492752010" target="_blank" class="contact-card">
+          <div class="contact-icon">💬</div>
+          <h4>WhatsApp</h4>
+          <p>+91 94927 52010</p>
+        </a>
+        <a href="tel:+919492752010" class="contact-card">
+          <div class="contact-icon">📞</div>
+          <h4>Phone</h4>
+          <p>+91 94927 52010</p>
+        </a>
+        <a href="https://www.instagram.com/xr5_group/" target="_blank" class="contact-card">
+          <div class="contact-icon">◈</div>
+          <h4>Instagram</h4>
+          <p>@xr5_group</p>
+        </a>
+      </div>
+      <div class="contact-map-placeholder reveal">
+        <div class="contact-big-text">XR5</div>
+        <div class="contact-center">
+          <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:700;color:white;">Ready to go viral?</div>
+          <p>Reach out. We respond within hours.</p>
+          <div style="margin-top:24px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+            <a href="mailto:xr5group.com@gmail.com" class="btn-primary" style="font-size:13px;">Email Us</a>
+            <a href="https://www.instagram.com/gopal.pidhadia/" target="_blank" class="btn-outline" style="font-size:13px;color:white;text-decoration:none;">Founder IG</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA STRIP -->
+<div class="cta-strip">
+  <h2>From 100 Views to<br>Millions — Start Today.</h2>
+  <a href="#apply" class="btn-primary">Hire XR5 Group</a>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="nav-logo" style="font-family:'Syne',sans-serif;font-weight:800;font-size:20px;letter-spacing:0.05em;">XR5<span style="color:var(--grey-500);">Group</span></div>
+      <p>Empowering creators through premium editing, AI-driven workflows, and strategic content systems.</p>
+    </div>
+    <div class="footer-col">
+      <h5>Navigate</h5>
+      <ul>
+        <li><a href="#home">Home</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#services">Services</a></li>
+        <li><a href="#why">Why XR5</a></li>
+        <li><a href="#testimonials">Work</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>Apply</h5>
+      <ul>
+        <li><a href="#apply">Hire Us</a></li>
+        <li><a href="#apply" onclick="switchTab('editor')">Join as Editor</a></li>
+        <li><a href="#contact">Book a Call</a></li>
+        <li><a href="#faq">FAQ</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h5>Connect</h5>
+      <ul>
+        <li><a href="https://www.instagram.com/xr5_group/" target="_blank">Instagram</a></li>
+        <li><a href="https://wa.me/919492752010" target="_blank">WhatsApp</a></li>
+        <li><a href="mailto:xr5group.com@gmail.com">Email</a></li>
+        <li><a href="https://www.instagram.com/gopal.pidhadia/" target="_blank">Founder IG</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p>© 2025 XR5 Group. All rights reserved.</p>
+    <p style="color:var(--grey-700);">Built for creators. Powered by AI.</p>
+  </div>
+</footer>
+
+<!-- FLOATING BUTTONS -->
+<a href="https://wa.me/919492752010" target="_blank" class="float-wa" title="WhatsApp">💬</a>
+<a href="https://www.instagram.com/xr5_group/" target="_blank" class="float-ig" title="Instagram">◈</a>
+
+<script>
+/* ---- CURSOR ---- */
+const cur = document.getElementById('cursor');
+const ring = document.getElementById('cursor-ring');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cur.style.left = mx + 'px'; cur.style.top = my + 'px'; });
+(function animRing() { rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12; ring.style.left = rx + 'px'; ring.style.top = ry + 'px'; requestAnimationFrame(animRing); })();
+
+/* ---- CANVAS RINGS ---- */
+const canvas = document.getElementById('bg-canvas');
+const ctx = canvas.getContext('2d');
+let W, H;
+function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
+resize();
+window.addEventListener('resize', resize);
+
+// Stars
+const stars = [];
+for (let i = 0; i < 280; i++) {
+  stars.push({
+    x: Math.random() * 2000,
+    y: Math.random() * 2000,
+    z: Math.random() * 2000,
+    px: 0, py: 0,
+    size: Math.random() * 1.5 + 0.3,
+    color: Math.random() < 0.15 ? `rgba(255,215,0,` : Math.random() < 0.1 ? `rgba(255,80,30,` : `rgba(255,255,255,`
+  });
+}
+
+// Shooting stars
+const shoots = [];
+function spawnShoot() {
+  shoots.push({
+    x: Math.random() * W, y: Math.random() * H * 0.5,
+    len: Math.random() * 120 + 60,
+    speed: Math.random() * 8 + 6,
+    angle: Math.PI / 4 + (Math.random() - 0.5) * 0.4,
+    life: 1, decay: Math.random() * 0.02 + 0.015,
+    color: Math.random() < 0.4 ? 'rgba(255,180,0,' : 'rgba(255,255,255,'
+  });
+}
+setInterval(spawnShoot, 1800);
+
+// Nebula clouds
+const nebulas = [
+  { x: 0.15, y: 0.25, rx: 280, ry: 180, color: 'rgba(180,20,0,', op: 0.045 },
+  { x: 0.85, y: 0.6,  rx: 220, ry: 150, color: 'rgba(160,80,0,',  op: 0.04 },
+  { x: 0.5,  y: 0.85, rx: 300, ry: 140, color: 'rgba(120,10,60,', op: 0.03 },
+  { x: 0.7,  y: 0.1,  rx: 180, ry: 120, color: 'rgba(200,140,0,', op: 0.035 },
+];
+
+// Orbiting particles
+const orbs = [];
+for (let i = 0; i < 6; i++) {
+  orbs.push({
+    cx: Math.random(), cy: Math.random(),
+    radius: Math.random() * 80 + 40,
+    angle: Math.random() * Math.PI * 2,
+    speed: (Math.random() - 0.5) * 0.003 + 0.001,
+    color: i % 2 === 0 ? 'rgba(255,215,0,' : 'rgba(220,50,0,',
+    size: Math.random() * 2 + 1
+  });
+}
+
+let fov = 400, speed = 0.6, cx = 1000, cy = 1000;
+let t = 0;
+
+function animCanvas() {
+  ctx.clearRect(0, 0, W, H);
+  t += 0.008;
+
+  // Draw nebulas
+  nebulas.forEach(n => {
+    const gx = n.x * W, gy = n.y * H;
+    const grad = ctx.createRadialGradient(gx, gy, 0, gx, gy, Math.max(n.rx, n.ry));
+    grad.addColorStop(0, n.color + (n.op * 2.5) + ')');
+    grad.addColorStop(0.5, n.color + n.op + ')');
+    grad.addColorStop(1, n.color + '0)');
+    ctx.save();
+    ctx.translate(gx, gy);
+    ctx.scale(n.rx / Math.max(n.rx, n.ry), n.ry / Math.max(n.rx, n.ry));
+    ctx.translate(-gx, -gy);
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(gx, gy, Math.max(n.rx, n.ry), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  });
+
+  // Draw starfield warp
+  stars.forEach(s => {
+    s.z -= speed;
+    if (s.z <= 0) { s.z = 2000; s.x = Math.random() * 2000; s.y = Math.random() * 2000; }
+    const sx = (s.x - cx) * fov / s.z + W / 2;
+    const sy = (s.y - cy) * fov / s.z + H / 2;
+    const prevZ = s.z + speed;
+    const px = (s.x - cx) * fov / prevZ + W / 2;
+    const py = (s.y - cy) * fov / prevZ + H / 2;
+    const bri = 1 - s.z / 2000;
+    if (sx < 0 || sx > W || sy < 0 || sy > H) return;
+    // Trail line for warp effect
+    if (speed > 0.3) {
+      ctx.beginPath();
+      ctx.moveTo(px, py);
+      ctx.lineTo(sx, sy);
+      ctx.strokeStyle = s.color + (bri * 0.4) + ')';
+      ctx.lineWidth = s.size * bri * 0.6;
+      ctx.stroke();
+    }
+    // Star dot
+    ctx.beginPath();
+    ctx.arc(sx, sy, s.size * bri, 0, Math.PI * 2);
+    ctx.fillStyle = s.color + (bri * 0.9) + ')';
+    ctx.fill();
+    s.px = sx; s.py = sy;
+  });
+
+  // Orbiting particles
+  orbs.forEach(o => {
+    o.angle += o.speed;
+    const ox = o.cx * W + Math.cos(o.angle) * o.radius;
+    const oy = o.cy * H + Math.sin(o.angle) * o.radius;
+    ctx.beginPath();
+    ctx.arc(ox, oy, o.size, 0, Math.PI * 2);
+    ctx.fillStyle = o.color + '0.7)';
+    ctx.fill();
+    ctx.shadowColor = o.color + '1)';
+    ctx.shadowBlur = 8;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+  });
+
+  // Shooting stars
+  for (let i = shoots.length - 1; i >= 0; i--) {
+    const s = shoots[i];
+    s.life -= s.decay;
+    if (s.life <= 0) { shoots.splice(i, 1); continue; }
+    s.x += Math.cos(s.angle) * s.speed;
+    s.y += Math.sin(s.angle) * s.speed;
+    ctx.save();
+    ctx.globalAlpha = s.life * 0.8;
+    ctx.beginPath();
+    ctx.moveTo(s.x, s.y);
+    ctx.lineTo(s.x - Math.cos(s.angle) * s.len, s.y - Math.sin(s.angle) * s.len);
+    const grad = ctx.createLinearGradient(s.x, s.y, s.x - Math.cos(s.angle)*s.len, s.y - Math.sin(s.angle)*s.len);
+    grad.addColorStop(0, s.color + '1)');
+    grad.addColorStop(1, s.color + '0)');
+    ctx.strokeStyle = grad;
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Subtle ring pulses (gold/red tinted)
+  const rp = [
+    { x: W * 0.5, y: H * 0.5, r: 200 + Math.sin(t) * 30, c: 'rgba(212,160,23,' },
+    { x: W * 0.2, y: H * 0.7, r: 120 + Math.cos(t * 0.7) * 20, c: 'rgba(204,34,0,' },
+    { x: W * 0.8, y: H * 0.3, r: 160 + Math.sin(t * 0.5) * 25, c: 'rgba(212,160,23,' },
+  ];
+  rp.forEach(rr => {
+    ctx.beginPath();
+    ctx.arc(rr.x, rr.y, rr.r, 0, Math.PI * 2);
+    ctx.strokeStyle = rr.c + '0.04)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(rr.x, rr.y, rr.r * 0.6, 0, Math.PI * 2);
+    ctx.strokeStyle = rr.c + '0.025)';
+    ctx.stroke();
+  });
+
+  requestAnimationFrame(animCanvas);
+}
+animCanvas();
+
+/* ---- NAVBAR SCROLL ---- */
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', scrollY > 40);
+});
+
+/* ---- MOBILE MENU ---- */
+function openMobileMenu() { document.getElementById('mobileMenu').classList.add('open'); }
+function closeMobileMenu() { document.getElementById('mobileMenu').classList.remove('open'); }
+
+/* ---- TABS ---- */
+function switchTab(tab) {
+  document.querySelectorAll('.form-tab').forEach((t,i) => t.classList.toggle('active', (i === 0 && tab==='hire') || (i === 1 && tab==='editor')));
+  document.getElementById('panel-hire').classList.toggle('active', tab === 'hire');
+  document.getElementById('panel-editor').classList.toggle('active', tab === 'editor');
+  document.getElementById('apply').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* ---- FAQ ---- */
+function toggleFaq(el) {
+  const item = el.parentElement;
+  const isOpen = item.classList.contains('open');
+  document.querySelectorAll('.faq-item.open').forEach(i => i.classList.remove('open'));
+  if (!isOpen) item.classList.add('open');
+}
+
+/* ---- COUNTERS ---- */
+function animateCounter(el) {
+  const target = +el.dataset.target;
+  const suffix = el.dataset.suffix || '';
+  let current = 0;
+  const duration = 1600;
+  const start = performance.now();
+  function step(now) {
+    const p = Math.min((now - start) / duration, 1);
+    const ease = 1 - Math.pow(1 - p, 3);
+    current = Math.floor(ease * target);
+    el.textContent = current + suffix;
+    if (p < 1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+
+/* ---- INTERSECTION OBSERVER ---- */
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      const counter = e.target.querySelector('[data-target]');
+      if (counter) animateCounter(counter);
+      io.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.15 });
+
+document.querySelectorAll('.reveal, .stat-item').forEach(el => io.observe(el));
+
+/* ---- STAGGER REVEALS ---- */
+const revealIO = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const siblings = e.target.parentElement.querySelectorAll('.reveal');
+      siblings.forEach((s, i) => {
+        setTimeout(() => s.classList.add('visible'), i * 80);
+      });
+      revealIO.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.1 });
+
+/* ---- FORM SUBMIT ---- */
+function handleSubmit(e, type) {
+  e.preventDefault();
+  const btn = e.target.querySelector('.form-submit');
+  const orig = btn.textContent;
+  btn.textContent = type === 'hire' ? 'Sent! We\'ll reach out shortly.' : 'Application received!';
+  btn.style.background = 'rgba(255,255,255,0.08)';
+  btn.style.color = 'rgba(255,255,255,0.6)';
+  btn.style.cursor = 'default';
+  btn.disabled = true;
+  setTimeout(() => {
+    btn.textContent = orig;
+    btn.style.background = '';
+    btn.style.color = '';
+    btn.style.cursor = '';
+    btn.disabled = false;
+    e.target.reset();
+  }, 4000);
+}
+</script>
+
+<div id="successPopup" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);z-index:99999;justify-content:center;align-items:center;">
+  <div style="background:#111;padding:40px;border-radius:20px;text-align:center;max-width:500px;width:90%;border:1px solid rgba(255,255,255,0.1);">
+    <h1 style="font-size:38px;margin-bottom:20px;color:white;">Successfully Applied ✅</h1>
+    <p style="color:#bdbdbd;line-height:1.7;font-size:16px;">
+      Thank you for applying to XR5 Group.<br><br>
+      Your application has been submitted successfully and we will contact you soon.
+    </p>
+
+    <button onclick="closeSuccessPopup()" style="margin-top:25px;padding:14px 28px;border:none;border-radius:12px;background:white;color:black;font-weight:bold;cursor:pointer;">
+      Close
+    </button>
+  </div>
+</div>
+
+
+<script>
+async function submitXR5Form(event, form) {
+    event.preventDefault();
+
+    const formData = new FormData(form);
+
+    try {
+        const response = await fetch(form.action, {
+            method: "POST",
+            body: formData,
+            headers: {
+                'Accept': 'application/json'
+            }
+        });
+
+        if (response.ok) {
+            document.getElementById("successPopup").style.display = "flex";
+            form.reset();
+        } else {
+            alert("Something went wrong. Please try again.");
+        }
+
+    } catch (error) {
+        alert("Submission failed.");
+    }
+}
+
+function closeSuccessPopup() {
+    document.getElementById("successPopup").style.display = "none";
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll('form[action*="formsubmit.co"]').forEach(form => {
+        form.addEventListener("submit", function(e){
+            submitXR5Form(e, form);
+        });
+    });
+});
+</script>
+
+</body>
+</html>
+
+<script>
+
+ Application - XR5 Group`);
+
+  try {
+    const response = await fetch("https://formsubmit.co/ajax/xr5group.com@gmail.com", {
+      method: "POST",
+      body: formData
+    });
+
+    const data = await response.json();
+
+    if (data.success === "true" || data.success === true) {
+      alert("Application submitted successfully!");
+      form.reset();
+    } else {
+      alert("Something went wrong. Try again.");
+    }
+  } catch (error) {
+    alert("Error submitting form.");
+    console.error(error);
+  }
+}
+
+</script>
